@@ -1,0 +1,18 @@
+# vim: ft=dockerfile
+
+# build with: `docker build -t lc-buildclient -f ./Dockerfile-buildclient .`
+# run with: `docker run --name lc-buildclient -t --rm -v ./client:/app lc-buildclient:latest`
+
+FROM node:24-trixie-slim
+
+WORKDIR /app
+
+ARG USER_ID=1000
+ARG GROUP_ID=100
+RUN groupadd -f -g $GROUP_ID app && \
+    (grep ":$USER_ID:" /etc/passwd || useradd -u $USER_ID -g app -M appuser);
+USER 1000:100
+CMD echo "installing deps..." && \
+      npm ci && \
+      echo "building client..." && \
+      npm run build
